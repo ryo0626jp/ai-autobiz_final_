@@ -1,38 +1,30 @@
 from __future__ import annotations
 from typing import Dict, Any, List
-from .config import Settings
+from pathlib import Path
+import csv, hashlib
 
-# 実運用では各ASPの正式API/リンク生成仕様に合わせて拡張してください。
-# ここでは「高単価インターネット系」向けのプレースホルダ生成に留めます。
+DATA = Path(__file__).resolve().parents[1] / "data" / "offers_manual.csv"
+
+def _load_offers() -> List[Dict[str, str]]:
+    rows: List[Dict[str, str]] = []
+    if DATA.exists():
+        with open(DATA, newline="", encoding="utf-8") as f:
+            r = csv.DictReader(f)
+            for row in r:
+                if row.get("url"):
+                    rows.append({
+                        "name": row.get("name","A8オファー"),
+                        "url": row["url"],
+                        "note": row.get("note","A8")
+                    })
+    return rows
 
 def build_offers(keyword: str) -> List[Dict[str, str]]:
-    s = Settings()
-    offers: List[Dict[str, str]] = []
-
-    # 簡易ルール例
-    if "光回線" in keyword:
-        offers.append({
-            "name": "光回線A（公式）",
-            "url": f"https://example.com/lp?hikari=1&sid={s.vc_sid}&pid={s.vc_pid}",
-            "note": "開通で成果"
-        })
-    if "格安SIM" in keyword:
-        offers.append({
-            "name": "格安SIM B（MNP）",
-            "url": f"https://example.com/lp?sim=1&a8={s.a8_app_id}",
-            "note": "MNPで成果"
-        })
-    if "VPN" in keyword or "vpn" in keyword.lower():
-        offers.append({
-            "name": "VPN Pro",
-            "url": f"https://example.com/vpn?ref={s.moshimo_affiliate_id}",
-            "note": "新規登録"
-        })
-
-    # デフォルトで2〜3件は埋める
+    offers = _load_offers()
     if not offers:
-        offers = [
-            {"name": "レンタルサーバーX", "url": f"https://example.com/rs?sid={s.vc_sid}&pid={s.vc_pid}", "note": "新規契約"},
-            {"name": "VPS Y", "url": f"https://example.com/vps?a8={s.a8_app_id}", "note": "申込"},
-        ]
-    return offers[:3]
+        return [{"name":"サンプルA8","url":"https://example.com","note":"サンプル"}]
+    h = int(hashlib.sha256(keyword.encode("utf-8")).hexdigest(), 16)
+    n = len(offers)
+    k = h % n
+    rotated = offers[k:] + offers[:k]
+    return rotated[:3]
