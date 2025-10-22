@@ -1,1 +1,55 @@
-<article><h1>{{ title }}</h1>{{ lede }}{% for b in sections %}<h2>{{ b.h2 }}</h2>{{ b.html|safe }}{% endfor %}<ul>{% for o in offers %}<li><a href='{{ o.url }}' rel='sponsored'>{{ o.name }}</a> {{ o.note }}</li>{% endfor %}</ul></article>
+<!-- OGP -->
+<meta property="og:title" content="{{ og_title }}"/>
+<meta property="og:description" content="{{ og_description }}"/>
+<meta property="og:type" content="article"/>
+<meta property="og:url" content="{{ og_url }}"/>
+<meta property="og:image" content="{{ og_image }}"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="{{ og_title }}"/>
+<meta name="twitter:description" content="{{ og_description }}"/>
+<meta name="twitter:image" content="{{ og_image }}"/>
+
+<!-- Article -->
+<article>
+  <h1>{{ title }}</h1>
+  <p class="lede">{{ lede }}</p>
+
+  <nav class="toc">
+    <strong>目次</strong>
+    <ol>
+    {% for h in headings %}
+      <li><a href="#sec-{{ loop.index }}">{{ h }}</a></li>
+    {% endfor %}
+    </ol>
+  </nav>
+
+  {% for block in sections %}
+  <section id="sec-{{ loop.index }}">
+    <h2>{{ block.h2 }}</h2>
+    {% if block.img %}
+    <figure>
+      <img src="{{ block.img.src }}" alt="{{ block.img.alt }}"/>
+      {% if block.img.caption %}<figcaption>{{ block.img.caption }}</figcaption>{% endif %}
+    </figure>
+    {% endif %}
+    {{ block.html | safe }}
+  </section>
+  {% endfor %}
+
+  <aside class="cta">
+    <h3>高単価おすすめ案件</h3>
+    <ul>
+      {% for offer in offers %}
+      <li>
+        <a rel="sponsored noopener" href="{{ offer.url }}">{{ offer.name }}</a>
+        <small>（{{ offer.note }}）</small>
+      </li>
+      {% endfor %}
+    </ul>
+  </aside>
+</article>
+
+<!-- Schema.org Article -->
+<script type="application/ld+json">
+{{ article_schema_json }}
+</script>
